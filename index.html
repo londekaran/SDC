@@ -2,6 +2,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Salt Desert Carver</title>
+<meta name="author" content="Karan N Londe">
+<meta name="copyright" content="© 2026 Karan N Londe">
 <meta name="claude:search" content="A 3D browser game: carve a block into a car body, then drive it across a white salt desert. Drag and lift come from the carved shape, and a garage sets engine, placement, tyres, brakes and spoiler.">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -47,6 +49,7 @@ nav{grid-template-columns:repeat(4,1fr)}.opts.two,.opts.two:has(small){grid-temp
 #net{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;gap:4px;width:250px;background:var(--bg);color:var(--ink);padding:10px;border-radius:10px;font-size:13px;z-index:20}
 #net button{margin:0;width:auto}#net input{width:96px;text-transform:uppercase;font:inherit}#ns{width:100%}#net button.on{background:var(--hot);color:#fff}#mp{display:flex;flex-wrap:wrap;gap:4px}#mp[hidden]{display:none}
 @media(max-width:600px){#net{right:8px;top:auto;bottom:45%;width:220px}}
+.legal{margin-top:16px;padding-top:10px;border-top:1px solid #8886;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.legal a{color:inherit;text-decoration:underline}.legal summary{cursor:pointer}
 </style>
 <div id="p"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -78,7 +81,7 @@ fxMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:
 fragmentShader:'uniform sampler2D t;uniform float k;varying vec2 u;void main(){vec2 d=u-vec2(.5,.45);float a=k*smoothstep(.08,.45,length(d));vec3 c=vec3(0.);for(int i=0;i<16;i++)c+=texture2D(t,u-d*a*float(i)/15.).rgb;gl_FragColor=vec4(c/16.,1.);}'});
 fx.add(new T.Mesh(new T.PlaneGeometry(2,2),fxMat));let fxTex=null;
 function speedBlur(kph){
- const k=Math.max(0,Math.min(1,(kph-60)/180));if(!k)return;
+ const k=Math.max(0,Math.min(1,(kph-60)/180));if(!k||cfg.blur==='off')return;
  ren.getDrawingBufferSize(fxSize);
  if(!fxTex||fxTex.image.width!==fxSize.x||fxTex.image.height!==fxSize.y){if(fxTex)fxTex.dispose();fxTex=new T.DataTexture(new Uint8Array(fxSize.x*fxSize.y*3),fxSize.x,fxSize.y,T.RGBFormat);fxTex.minFilter=fxTex.magFilter=T.LinearFilter;fxTex.needsUpdate=true;fxMat.uniforms.t.value=fxTex}
  ren.copyFramebufferToTexture(fxAt,fxTex);fxMat.uniforms.k.value=k*.12;ren.render(fx,fxCam)}
@@ -540,7 +543,7 @@ function home(){newCourse('flat');mode='home';const p=$('p');p.className='home';
  <h1>Salt Desert<br>Carver</h1><p>Shape the body. Build the machine. Prove it on salt, sand, dirt, asphalt and runway.</p>
  <h3>Pick a region</h3><div class="opts">${Object.keys(RG).map(k=>`<button data-rg="${k}" class="${cfg.region===k?'on':''}" aria-pressed="${cfg.region===k}">${RG[k].n}</button>`).join('')}</div>
  <button class="go" id="quick">Quick drive</button><button class="go alt" id="play">Open the garage</button><button class="go alt" id="blank">Carve from a blank block</button>
- <h3>Pick a car</h3><p>Shown to scale beside your 1.75 m driver.</p><div class="opts">${Object.keys(SH).map(k=>`<button data-sh="${k}">${SH[k][0]}<small>${SH[k][1]}</small></button>`).join('')}</div>`;
+ <h3>Pick a car</h3><p>Shown to scale beside your 1.75 m driver.</p><div class="opts">${Object.keys(SH).map(k=>`<button data-sh="${k}">${SH[k][0]}<small>${SH[k][1]}</small></button>`).join('')}</div>${legal()}`;
  const garage=t=>{tab=t;mode='edit';az=Math.PI/2;el=.12;panel()};
  $('quick').onclick=start;$('play').onclick=()=>garage('presets');$('blank').onclick=()=>{size(20,20,54);garage('carve')};
  p.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{cfg.region=b.dataset.rg;p.querySelectorAll('[data-rg]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});
@@ -568,19 +571,21 @@ const setup=k=>Object.assign(cfg,base,SET[k][1]);
 const lerp=(c,t)=>{for(let i=1;i<c.length;i++)if(t<=c[i][0])return c[i-1][1]+(c[i][1]-c[i-1][1])*(t-c[i-1][0])/(c[i][0]-c[i-1][0]);return c[c.length-1][1]};
 function preset(key){const[,,w,h,l,top,plan,st]=SH[key];size(w,h,l);setup(st);
  for(let n=0;n<N;n++){const[i,j,k]=pos(n),t=(k+.5)/L,y=(j+.5)/H;if(y>lerp(top,t)||Math.abs(i-W/2+.5)>W/2*lerp(plan,t)*(y>.6?.72:1))vox[n]=0}draw()}
+const legal=()=>`<div class="legal"><b>© 2026 Karan N Londe. All rights reserved.</b><br>Email: <a href="mailto:karan.n.londe@gmail.com">karan.n.londe@gmail.com</a><br>Instagram: <a href="https://instagram.com/karan.n.londe" target="_blank" rel="noopener">@karan.n.londe</a>
+<details><summary>Credits, privacy and disclaimer</summary><p><b>Credits:</b> built with three.js and PeerJS (both MIT licence).</p><p><b>Privacy:</b> saved cars and settings stay in your browser. Multiplayer connects players directly through PeerJS, so others in the room may be able to see your IP address.</p><p><b>Disclaimer:</b> this is a game, provided as is. Do not try these stunts in a real vehicle.</p></details></div>`;
 let paused=false;const pm=document.createElement('div');pm.id='pm';document.body.appendChild(pm);
-function pause(v){paused=v&&mode==='drive';pm.style.display=paused?'flex':'none';for(const k in keys)keys[k]=0;if(!paused)return;cfg.god=cfg.god||'off';
+function pause(v){paused=v&&mode==='drive';pm.style.display=paused?'flex':'none';for(const k in keys)keys[k]=0;if(!paused)return;cfg.god=cfg.god||'off';cfg.blur=cfg.blur||'on';
  const set=(key,list)=>`<div class="opts">${list.map(([v,n])=>`<button data-k="${key}" data-v="${v}" class="${cfg[key]===v?'on':''}">${n}</button>`).join('')}</div>`;
- pm.innerHTML=`<div><h2>Paused</h2><button class="go" id="pr">Resume</button><h3>Shifting</h3>${set('box',[['auto','Auto'],['manual','Manual']])}${cfg.eng==='ev'?'<small>The electric motor has one gear.</small>':''}<h3>Driver cannot die</h3>${set('god',[['off','Off'],['on','On']])}<h3>Region</h3>${set('region',Object.keys(RG).map(k=>[k,RG[k].n]))}<small>A new region restarts the run.</small><div class="opts" style="margin-top:14px"><button id="ps">Restart</button><button id="pg">Garage</button><button id="pe">End test</button></div></div>`;
+ pm.innerHTML=`<div><h2>Paused</h2><button class="go" id="pr">Resume</button><h3>Shifting</h3>${set('box',[['auto','Auto'],['manual','Manual']])}${cfg.eng==='ev'?'<small>The electric motor has one gear.</small>':''}<h3>Driver cannot die</h3>${set('god',[['off','Off'],['on','On']])}<h3>Motion blur</h3>${set('blur',[['on','On'],['off','Off']])}<h3>Region</h3>${set('region',Object.keys(RG).map(k=>[k,RG[k].n]))}<small>A new region restarts the run.</small><div class="opts" style="margin-top:14px"><button id="ps">Restart</button><button id="pg">Garage</button><button id="pe">End test</button></div>${legal()}</div>`;
  $('pr').onclick=()=>pause(false);$('ps').onclick=start;$('pg').onclick=()=>{pause(false);edit()};$('pe').onclick=()=>{pause(false);results()};
- pm.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const{k,v}=b.dataset;if(cfg[k]===v)return;cfg[k]=v;if(k==='god'&&v==='on'&&drv){drv.hp=100;drv.rag=false}if(k==='region')start();else{car.shift=0;panel();pause(true)}})}
+ pm.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const{k,v}=b.dataset;if(cfg[k]===v)return;cfg[k]=v;if(k==='blur')try{localStorage.setItem('sdc-blur',v)}catch(e){}if(k==='god'&&v==='on'&&drv){drv.hp=100;drv.rag=false}if(k==='region')start();else{car.shift=0;panel();pause(true)}})}
 const DM=440,da=v=>-135+270*Math.min(v,DM)/DM;
 function dial(){const at=(v,r)=>{const a=da(v)*Math.PI/180;return[(100+r*Math.sin(a)).toFixed(1),(100-r*Math.cos(a)).toFixed(1)]};let g='';
  for(let v=0;v<=DM;v+=20){const big=v%40===0,a=at(v,90),b=at(v,big?79:84);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="currentColor" stroke-width="${big?2.5:1}"/>`;if(big){const t=at(v,66);g+=`<text x="${t[0]}" y="${+t[1]+4}">${v}</text>`}}
  return `<svg id="dial" viewBox="0 0 200 180" role="img" aria-label="Speedometer">${g}<text id="gear" x="100" y="70"></text><line id="needle" x1="100" y1="112" x2="100" y2="22" transform="rotate(-135 100 100)"/><circle cx="100" cy="100" r="6" fill="var(--hot)"/><text id="spd" x="100" y="148"></text><text x="100" y="163">km/h</text></svg>`}
 const COLS={Red:'#b51f12',Orange:'#e8660c',Yellow:'#e8c20a',Green:'#178a3a',Blue:'#1757c9',Purple:'#6b2fb5',White:'#e9ecee',Black:'#15171a'};
 let carCol=COLS.Red,netCol=null;const applyPaint=()=>paint.color.set(netCol||carCol);
-const SAVES='sdc-cars',KEEP=['box','region','god','assist'];
+const SAVES='sdc-cars',KEEP=['box','region','god','assist','blur'];
 const saved=()=>{try{const a=JSON.parse(localStorage.getItem(SAVES));return Array.isArray(a)?a:[]}catch(e){return[]}};
 const store=a=>{try{localStorage.setItem(SAVES,JSON.stringify(a));return true}catch(e){return false}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -658,6 +663,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 try{cfg.ride=Math.max(-.45,Math.min(.5,+localStorage.getItem('sdc-ride')||0))}catch(e){}
 const setRide=v=>{v=Math.round(Math.max(-.45,Math.min(.5,v))*100)/100;if(mode==='drive'&&car)for(const w of wheels)w.m.y-=v-cfg.ride;cfg.ride=v;try{localStorage.setItem('sdc-ride',v)}catch(e){}};
 addEventListener('keydown',e=>{if(mode==='drive'&&(e.code==='BracketLeft'||e.code==='BracketRight'))setRide(cfg.ride+(e.code==='BracketLeft'?-.05:.05))});
+try{cfg.blur=localStorage.getItem('sdc-blur')==='off'?'off':'on'}catch(e){}
 preset('gt');home();requestAnimationFrame(loop);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
