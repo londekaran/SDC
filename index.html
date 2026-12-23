@@ -6,50 +6,52 @@
 <meta name="copyright" content="© 2026 Karan N Londe">
 <meta name="claude:search" content="A 3D browser game: carve a block into a car body, then drive it across a white salt desert. Drag and lift come from the carved shape, and a garage sets engine, placement, tyres, brakes and spoiler.">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20class%3D%22logo%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22Salt%20Desert%20Carver%20logo%22%3E%3Cpath%20d%3D%22M50%202L92%2026V74L50%2098L8%2074V26Z%22%20fill%3D%22%230c141b%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2244%22%20r%3D%2224%22%20fill%3D%22%23ffc21a%22/%3E%3Cpath%20d%3D%22M9%2062H91V73L50%2096L9%2073Z%22%20fill%3D%22%23eef3f5%22/%3E%3Cpath%20d%3D%22M14%2062L24%2051L40%2047L52%2037H67L76%2049L87%2053V62H77a8%208%200%200%200-16%200H39a8%208%200%200%200-16%200Z%22%20fill%3D%22%23d92d1c%22/%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2263%22%20r%3D%226%22%20fill%3D%22%230c141b%22/%3E%3Ccircle%20cx%3D%2269%22%20cy%3D%2263%22%20r%3D%226%22%20fill%3D%22%230c141b%22/%3E%3Cpath%20d%3D%22M22%2074H62M32%2081H74%22%20stroke%3D%22%238a9aa5%22%20stroke-width%3D%222.5%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;600&family=Saira+Condensed:ital,wght@0,600;1,800&display=swap">
 <style>
-:root{--bg:#f7f8f6;--ink:#132a33;--hot:#c4301c;--line:#c5d2d4;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10242c;--ink:#eaf3f3;--line:#355059;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#10242c;--ink:#eaf3f3;--line:#355059;color-scheme:dark}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.45 Barlow,system-ui,sans-serif}
+:root{--bg:#f3f6f7;--card:#fff;--ink:#14202a;--mute:#5d6d78;--hot:#d92d1c;--gold:#ffc21a;--line:#d3dde2;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11181f;--card:#1a242e;--ink:#eef3f5;--mute:#93a4b0;--line:#2c3b47;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11181f;--card:#1a242e;--ink:#eef3f5;--mute:#93a4b0;--line:#2c3b47;color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.45 Saira,system-ui,sans-serif}
 canvas{display:block;touch-action:none}button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-h1,h2,#spd{font-family:'Big Shoulders Display',Impact,sans-serif;margin:0 0 8px;line-height:1}
-#p{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top,0px));width:270px;max-height:calc(100% - 40px);overflow:auto;background:var(--bg);padding:14px;border-top:5px solid var(--hot);box-shadow:0 8px 30px #0003}
-#p.done{left:50%;transform:translateX(-50%);width:min(340px,86%)}
-#p.home{top:0;left:0;bottom:0;transform:none;width:min(430px,100%);max-height:none;display:flex;flex-direction:column;justify-content:center;padding:32px;box-sizing:border-box;border:0}
-.home h1{font-size:76px}
-button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:3px;padding:7px 10px;margin:3px 3px 0 0;cursor:pointer}
-button.on{background:var(--ink);color:var(--bg)}
-button.go{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600;width:100%;padding:11px;margin-top:12px}
-nav{display:flex;margin-bottom:10px}nav button{flex:1}
-label{display:block;margin-top:10px}label b{float:right}input[type=range]{width:100%;accent-color:var(--hot)}
-td{padding:2px 10px 2px 0;border-bottom:1px solid var(--line)}
-#spd{font-size:54px}
-@media(max-width:600px){#p,#p.done{left:8px;right:8px;width:auto;transform:none;top:auto;bottom:8px;max-height:44%}#p.home{top:0;bottom:0;max-height:none}.home h1{font-size:56px}}
-#p{width:310px;border-radius:10px}#p.drive{left:14px;top:calc(14px + env(safe-area-inset-top,0px));bottom:auto}
-nav{display:grid;grid-template-columns:repeat(3,1fr)}h3{font-size:14px;margin:12px 0 2px}
-.opts,.pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:4px}.opts button,.pads button{margin:0}
-.opts button small{display:block;opacity:.75}.opts:has(small){grid-template-columns:1fr;text-align:left}
-.pads{grid-template-columns:repeat(3,1fr);margin-top:8px}
-.dash{display:flex;justify-content:space-between;align-items:baseline}#gear{font:800 40px 'Big Shoulders Display',Impact,sans-serif;color:var(--hot)}
-.bar{height:8px;background:var(--line);margin-bottom:8px}.bar i{display:block;height:100%;background:var(--hot)}
-@media(max-width:600px){#p.drive{left:8px;top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;width:auto;max-height:52%}}
-nav{grid-template-columns:repeat(4,1fr)}.opts.two,.opts.two:has(small){grid-template-columns:1fr 1fr}
-#p.home{--line:#ffffff40;--ink:#fff;color:#fff;width:min(540px,100%);padding:32px 70px 32px 36px;background:linear-gradient(100deg,#081b24 0 72%,#081b24e0 85%,#081b2400);box-shadow:none;justify-content:safe center;overflow:auto}
-.home>*{flex-shrink:0}.home .logo{width:128px;margin-bottom:10px}.home h1{font-size:72px;text-transform:uppercase;transform:skewX(-7deg);transform-origin:bottom left}
-.home button.go{background:#ff4b2b;border-color:#ff4b2b;color:#081b24}.home button.alt{background:none;color:#fff;border-color:var(--line);margin-top:6px}
-.home .opts,.home .opts:has(small){grid-template-columns:1fr 1fr}.home button.on{background:#fff;color:#081b24}
-#pm{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#06151ccc;z-index:5;overflow:auto}
-#pm>div{background:var(--bg);border-top:5px solid var(--hot);border-radius:10px;padding:20px;width:min(340px,88%);max-height:90%;overflow:auto}#pm .opts{grid-template-columns:1fr 1fr}
-@media(max-width:800px){#p.home{width:100%;padding:24px;background:#081b24e0}.home h1{font-size:52px}}
-#dial{display:block;width:70%;margin:0 auto 8px;fill:currentColor;font-size:11px;text-anchor:middle}
-#needle{stroke:var(--hot);stroke-width:3;stroke-linecap:round}
-#dial #spd{font-size:30px;font-weight:800}#dial #gear{font:800 22px 'Big Shoulders Display',Impact,sans-serif;fill:var(--hot)}
-#keys{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--ink);padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.6}
-@media(max-width:600px){#dial{max-width:150px}#keys{right:8px;bottom:8px;font-size:11px;line-height:1.4}}
-#net{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;gap:4px;width:250px;background:var(--bg);color:var(--ink);padding:10px;border-radius:10px;font-size:13px;z-index:20}
-#net button{margin:0;width:auto}#net input{width:96px;text-transform:uppercase;font:inherit}#ns{width:100%}#net button.on{background:var(--hot);color:#fff}#mp{display:flex;flex-wrap:wrap;gap:4px}#mp[hidden]{display:none}
-@media(max-width:600px){#net{right:8px;top:auto;bottom:45%;width:220px}}
-.legal{margin-top:16px;padding-top:10px;border-top:1px solid #8886;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.legal a{color:inherit;text-decoration:underline}.legal summary{cursor:pointer}
+h1,h2,h3,.go,#spd,#gear{font-family:'Saira Condensed',Impact,sans-serif}
+h1,h2{margin:0 0 10px;line-height:.95;font-style:italic;font-weight:800;font-size:32px}h3{font-size:18px;margin:16px 0 6px}small{color:var(--mute)}
+button,input:not([type=range]){font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+button{margin:3px 3px 0 0;cursor:pointer}button:hover{border-color:var(--hot)}:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:inset 0 -3px var(--hot)}
+button.go{background:var(--hot);border-color:var(--hot);color:#fff;font-size:20px;font-weight:800;font-style:italic;width:100%;padding:10px;margin:14px 0 0}
+#p{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top,0px));width:326px;max-height:calc(100% - 56px);overflow:auto;background:var(--bg);padding:16px;border-radius:14px;border-top:5px solid var(--hot);box-shadow:0 14px 40px #0005}
+#p.done{left:50%;transform:translateX(-50%);width:min(370px,84%)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}.brand svg{width:44px;flex:none}.brand h2{margin:0}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}nav button{margin:0;padding:6px 2px;font-size:12px}
+nav svg{display:block;width:22px;height:22px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+label{display:block;margin-top:12px}label b{float:right;color:var(--hot)}input[type=range]{width:100%;accent-color:var(--hot)}
+table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid var(--line)}td+td{text-align:right}
+tr:first-child td{font-size:22px;background:var(--gold);color:#14202a;padding:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px}.opts button{margin:0}
+.opts button small{display:block;font-size:12px}.opts:has(small){grid-template-columns:1fr;text-align:left}.opts.two,.opts.two:has(small),#pm .opts{grid-template-columns:1fr 1fr}
+button.on small{color:inherit;opacity:.75}
+.art{display:block;width:100%;border-radius:4px;margin-bottom:5px}.car{display:block;width:100%;max-width:150px;height:36px;margin-top:4px;fill:currentColor}
+#p.home{--card:#ffffff0d;--line:#ffffff30;--ink:#fff;--bg:#0c141b;--mute:#a9bac6;color:#fff;top:0;left:0;bottom:0;max-height:none;width:min(540px,100%);box-sizing:border-box;border:0;border-radius:0;padding:28px 72px 28px 32px;background:linear-gradient(95deg,#0c141b 0 76%,#0c141be6 86%,#0c141b00);box-shadow:none}
+.home .logo{width:112px}.home h1{font-size:68px;text-transform:uppercase;margin:6px 0}
+.home .check{height:10px;width:190px;background:repeating-conic-gradient(#fff 0 25%,#d92d1c 0 50%) 0 0/10px 10px}
+.home .opts,.home .opts:has(small){grid-template-columns:1fr 1fr}.home button.on{background:#fff;color:#0c141b}
+.home .go.alt{background:var(--card);border-color:var(--line);font-size:17px;margin-top:6px}
+#pm{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#06101acc;z-index:30}
+#pm>div{background:var(--bg);border-top:5px solid var(--hot);border-radius:14px;padding:22px;width:min(360px,86%);max-height:88%;overflow:auto}
+#p.drive{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:250px;background:#0c141be6;color:#eef3f5;border:1px solid #ffffff22;padding:10px 12px;max-height:calc(100% - 28px)}
+#dial{display:block;width:100%;fill:#eef3f5;font:600 11px 'Saira Condensed',sans-serif;text-anchor:middle}
+#needle{fill:#ff4330}#dial #spd{font-size:36px;font-weight:800;font-style:italic}#dial #gear{font-size:24px;font-weight:800;fill:#ffc21a}
+.bar{height:12px;background:#ffffff1c;margin:4px 0 8px;-webkit-mask:repeating-linear-gradient(90deg,#000 0 11px,#0000 11px 14px);mask:repeating-linear-gradient(90deg,#000 0 11px,#0000 11px 14px)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#35d07f 0 140px,#ffc21a 140px 190px,#ff4330 190px) 0 0/226px 100%}
+#live{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;color:#93a4b0}#live div{background:#ffffff0f;border-radius:5px;padding:3px 7px}#live b{display:block;font-size:14px;color:#fff}
+#keys{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#0c141bd9;color:#eef3f5;padding:10px 14px;border-radius:10px;font-size:12px;line-height:1.9}
+#net{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;gap:4px;width:250px;background:var(--bg);padding:8px;border-radius:12px;box-shadow:0 8px 24px #0004;font-size:13px;z-index:20}
+#net button{margin:0}#net>button{flex:1}#net input{width:100px;text-transform:uppercase}#ns{width:100%}#mp{display:flex;flex-wrap:wrap;gap:4px}#mp[hidden]{display:none}
+.legal{margin-top:18px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;line-height:1.6;overflow-wrap:anywhere}.legal a{color:inherit;text-decoration:underline}.legal summary{cursor:pointer}
+@media(max-width:800px){#p.home{width:100%;padding:22px;background:#0c141be6}.home h1{font-size:50px}}
+@media(max-width:600px){#p,#p.done{left:8px;right:8px;width:auto;transform:none;top:auto;bottom:8px;max-height:46%}#p.home{left:0;right:0;top:0;bottom:0;max-height:none}
+#p.drive{right:auto;width:170px;max-height:56%}#keys{right:8px;bottom:8px;font-size:10px;line-height:1.5;max-width:42%}#net{right:8px;top:8px;width:200px}}
 </style>
 <div id="p"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -218,12 +220,17 @@ const lam=c=>new T.MeshLambertMaterial({color:c,flatShading:true}),trunk=lam(0x6
 const G={trunk:new T.CylinderGeometry(.22,.34,2.2,8),crown:new T.ConeGeometry(1.5,2.6,9),barrel:new T.CylinderGeometry(.38,.38,1,14),cone:new T.ConeGeometry(.25,.75,12),crate:new T.BoxGeometry(.7,.7,.7)};
 const mk=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;course.add(o);return o};
 const rnd=(a,b)=>a+Math.random()*(b-a),side=()=>Math.random()<.5?-1:1;
-const RG={salt:{n:'Salt flat',c:0xe4e4e4,g:[1,1,1,1],rr:1},desert:{n:'Desert dunes',c:0xe0b56c,g:[.8,.8,.7,1.05],rr:3},off:{n:'Off-road',c:0x8a6a48,g:[.85,.85,.7,1.15],rr:2.2},race:{n:'Race track',c:0x5d8a45,g:[1.35,1.4,1.6,1],rr:1},airport:{n:'Airport runway',c:0x7d9659,g:[1.3,1.35,1.55,1],rr:1}};
+const RG={salt:{n:'Salt flat',c:0xe4e4e4,g:[1,1,1,1],rr:1},desert:{n:'Desert dunes',c:0xe0b56c,g:[.8,.8,.7,1.05],rr:3},off:{n:'Off-road',c:0x8a6a48,g:[.85,.85,.7,1.15],rr:2.2},race:{n:'Race track',c:0x5d8a45,g:[1.35,1.4,1.6,1],rr:1},airport:{n:'Airport runway',c:0x7d9659,g:[1.3,1.35,1.55,1],rr:1},oval:{n:'NASCAR oval',c:0x5d8a45,g:[1.35,1.4,1.6,1],rr:1}};
 let area='salt';
-const TH=(x,z)=>{const k=Math.min(1,Math.max(0,(Math.hypot(x,z)-25)/40));return k*(area==='desert'?1.5*Math.sin(x*.07+2*Math.sin(z*.03))*Math.sin(z*.08):area==='off'?.55*Math.sin(x*.17)*Math.sin(z*.19)+.7*Math.sin(x*.06+z*.045):0)};
+// oval: start on the front straight at x=0, turns go left (+x)
+const OL=180,OR=130,OW=12,BANK=.32;
+const ov=(x,z)=>{const u=x-OR,w=z-Math.max(-OL,Math.min(OL,z)),l=Math.hypot(u,w)||1;return{d:l-OR,nx:u/l,nz:w/l}};
+const bank=z=>{const t=Math.max(0,Math.min(1,(Math.abs(z)-OL+60)/100));return BANK*t*t*(3-2*t)};
+const ovH=(x,z)=>{const{d}=ov(x,z);return d>OW+4?0:bank(z)*Math.max(0,Math.min(2*OW,d+OW))};
+const TH=(x,z)=>{if(area==='oval')return ovH(x,z);const k=Math.min(1,Math.max(0,(Math.hypot(x,z)-25)/40));return k*(area==='desert'?1.5*Math.sin(x*.07+2*Math.sin(z*.03))*Math.sin(z*.08):area==='off'?.55*Math.sin(x*.17)*Math.sin(z*.19)+.7*Math.sin(x*.06+z*.045):0)};
 const road=z=>25*Math.sin(z/110)*Math.min(1,Math.max(0,(z-30)/150));
 const strip=()=>area==='race'||area==='airport';
-const surf=(x,z)=>(area==='race'&&Math.abs(x-road(z))>8)||(area==='airport'&&Math.abs(x)>22)?{g:[.7,.65,.5,.85],rr:3}:RG[area];
+const surf=(x,z)=>(area==='race'&&Math.abs(x-road(z))>8)||(area==='airport'&&Math.abs(x)>22)||(area==='oval'&&ov(x,z).d<-OW-10)?{g:[.7,.65,.5,.85],rr:3}:RG[area];
 const asphalt=lam(0x34373b),cactus=lam(0x3f7a44),stone=lam(0x8b8279),chunks=new Map();
 function chunk(i,j){const c={meshes:[],own:[],ramps:[],solids:[],props:[]},x0=i*120,z0=j*120;
  const add=(g,m,x,y,z)=>{const o=mk(g,m,x,y+TH(x,z),z);c.meshes.push(o);return o};
@@ -232,6 +239,7 @@ function chunk(i,j){const c={meshes:[],own:[],ramps:[],solids:[],props:[]},x0=i*
  const many=(n,fn)=>{for(let k=0;k<n;k++)fn(...spot(),k)};
  const jump=(x,z)=>{const w=5,l=7,h=rnd(1,2.2),g=new T.BoxGeometry(w,h,l),a=g.attributes.position;for(let k=0;k<a.count;k++)if(a.getY(k)>0&&a.getZ(k)<0)a.setY(k,-h/2);g.computeVertexNormals();c.own.push(g);add(g,wood,x,h/2,z+l/2);c.ramps.push({x,z,w,l,h})};
  const rockAt=(x,z)=>{const r=rnd(.6,1.6),g=new T.IcosahedronGeometry(r);c.own.push(g);add(g,stone,x,r*.4,z);c.solids.push({x,z,hx:r*.85,hz:r*.85,h:r+TH(x,z),round:1})};
+ if(area==='oval')return c;
  if(area==='airport'){const white=conc,yellow=orange;
   const flat=(m,x,z,w,l,y=.03)=>add(G.crate,m,x,y,z).scale.set(w/.7,.03,l/.7);
   const block=(m,x,y,z,w,h,l,hit)=>{add(G.crate,m,x,y,z).scale.set(w/.7,h/.7,l/.7);if(hit)c.solids.push({x,z,hx:w/2,hz:l/2,h:y+h/2})};
@@ -261,10 +269,25 @@ function stream(x,z){const ci=strip()?0:Math.round(x/120),cj=Math.round(z/120),w
  for(let i=strip()?0:-1;i<=(strip()?0:1);i++)for(let j=-2;j<=2;j++){const key=(ci+i)+','+(cj+j);want.add(key);if(!chunks.has(key)){chunks.set(key,chunk(ci+i,cj+j));changed=true}}
  for(const[k,c]of chunks)if(!want.has(k)){dropChunk(c);chunks.delete(k);changed=true}
  if(changed)for(const[list,n]of[[ramps,'ramps'],[solids,'solids'],[props,'props']]){list.length=0;for(const c of chunks.values())list.push(...c[n])}}
-function newCourse(a){area=a;chunks.forEach(dropChunk);chunks.clear();ramps.length=solids.length=props.length=0;ground.material.color.set(a==='flat'?0xe4e4e4:RG[a].c);gkey=''}
+const oval=new T.Group();course.add(oval);
+function buildOval(){const n=360,len=4*OL+2*Math.PI*OR;
+ const at=(s,d)=>{const r=OR+d,arc=Math.PI*OR;let x,z;s=(s%len+len)%len;
+  if(s<2*OL){x=-d;z=s-OL}else if((s-=2*OL)<arc){const a=s/OR;x=OR-r*Math.cos(a);z=OL+r*Math.sin(a)}else if((s-=arc)<2*OL){x=2*OR+d;z=OL-s}else{const a=(s-2*OL)/OR;x=OR+r*Math.cos(a);z=-OL-r*Math.sin(a)}return[x,z]};
+ const band=(d0,d1,color,y0,y1,from=0,to=len)=>{const P=[],ix=[];for(let k=0;k<=n;k++){const s=from+(to-from)*k/n;for(const[d,y]of[[d0,y0],[d1,y1]]){const[x,z]=at(s,d);P.push(x,bank(z)*Math.max(0,Math.min(2*OW,d+OW))*(y<0?0:1)+Math.max(0,y),z)}if(k<n){const i=k*2;ix.push(i,i+2,i+1,i+1,i+2,i+3)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshLambertMaterial({color,side:T.DoubleSide}));m.receiveShadow=true;oval.add(m)};
+ band(-OW-10,-OW,0x55595e,.015,.015);band(-OW,OW,0x34373b,.04,.04);
+ for(const[d,c]of[[-OW,0xf5c518],[-4,0xd8d8d8],[4,0xd8d8d8]])band(d,d+.3,c,.07,.07);
+ band(OW+.6,OW+.6,0xf2f2f2,0,1.1);band(OW+.6,OW+.6,0xd92d1c,1.1,1.4);band(OW,OW+.6,0x8b8f94,-1,.04);
+ for(let t=0;t<5;t++)for(const[a,b]of[[0,2*OL],[2*OL+Math.PI*OR,4*OL+Math.PI*OR]])band(OW+5+t*2.4,OW+7.4+t*2.4,t%2?0x7d8891:0x9aa4ac,1+t*1.6,1+t*1.6,a,b);
+ const N_=1800,crowd=new T.InstancedMesh(new T.BoxGeometry(.6,.9,.6),new T.MeshLambertMaterial(),N_),mx=new T.Matrix4(),col=new T.Color(),cs=[0xd92d1c,0xffc21a,0x1757c9,0xffffff,0x178a3a];
+ for(let i=0;i<N_;i++){const t=i%5,s=Math.random()*2*OL+(i%2?2*OL+Math.PI*OR:0),[x,z]=at(s,OW+6.2+t*2.4);crowd.setMatrixAt(i,mx.makeTranslation(x,1.45+t*1.6,z));crowd.setColorAt(i,col.set(cs[i*7%5]))}
+ oval.add(crowd);
+ for(let s=0;s<len;s+=18){const[x,z]=at(s,OW+1.4),p=new T.Mesh(G.crate,conc);p.position.set(x,bank(z)*2*OW+2,z);p.scale.set(.2,6,.2);oval.add(p)}}
+buildOval();oval.visible=false;
+function newCourse(a){area=a;oval.visible=a==='oval';chunks.forEach(dropChunk);chunks.clear();ramps.length=solids.length=props.length=0;ground.material.color.set(a==='flat'?0xe4e4e4:RG[a].c);gkey=''}
 let gkey='';
 function shape(){const key=[area,ground.position.x,ground.position.z].join();if(key===gkey)return;gkey=key;const g=ground.geometry,a=g.attributes.position;
- for(let i=0;i<a.count;i++)a.setZ(i,TH(a.getX(i)+ground.position.x,ground.position.z-a.getY(i)));a.needsUpdate=true;g.computeVertexNormals()}
+ for(let i=0;i<a.count;i++)a.setZ(i,area==='oval'?0:TH(a.getX(i)+ground.position.x,ground.position.z-a.getY(i)));a.needsUpdate=true;g.computeVertexNormals()}
 const resetProps=()=>{};
 const rampAt=(x,z)=>ramps.find(r=>Math.abs(x-r.x)<r.w/2&&z>r.z&&z<r.z+r.l);
 const ground_=(x,z)=>{const b=TH(x,z),r=rampAt(x,z);if(r)return{y:b+r.h*(z-r.z)/r.l,n:V(0,r.l,-r.h).normalize(),r};return{y:b,n:V(TH(x-.5,z)-TH(x+.5,z),1,TH(x,z-.5)-TH(x,z+.5)).normalize()}};
@@ -513,6 +536,7 @@ function step(dt){
   for(const o of ns){const dx=p.x-o.x,dz=p.z-o.z;if(p.y>o.h)continue;
    if(o.round){const l=Math.hypot(dx,dz);if(l<o.hx)push(V(dx/(l||1),0,dz/(l||1)),o.hx-l,v,r,p)}
    else{const ex=o.hx-Math.abs(dx),ez=o.hz-Math.abs(dz);if(ex>0&&ez>0)push(ex<ez?V(Math.sign(dx)||1,0,0):V(0,0,Math.sign(dz)||1),Math.min(ex,ez),v,r,p)}}}
+ if(area==='oval')for(const h of C.hull){const r=h.clone().applyQuaternion(q),p=r.clone().add(C.p),o=ov(p.x,p.z);if(o.d>OW+.5)push(V(-o.nx,0,-o.nz),o.d-OW-.5,vel(r),r,p)}
  if(hit>3)crashSound(hit);
  crash(hit,before,up.y<0);ragdoll(dt);
  stats.dentCd-=dt;if(hit>5&&!(stats.dentCd>0)){stats.dentCd=.2;dent(hp,hd,hit)}
@@ -539,11 +563,11 @@ function preview(){let k0=L,k1=0,w=0;for(let n=0;n<N;n++)if(vox[n]){const[i,,k]=
  R=Math.max(cfg.fr,cfg.rr);const key=[tab,mode,JSON.stringify(cfg),cfg.track,cfg.f,cfg.r,k0,k1,w,L].join();if(key===preKey)return;preKey=key;pre.children.slice().forEach(drop);
  for(const t of[cfg.f,cfg.r])for(const sd of[1,-1]){const fr=t===cfg.f,{gr}=mkWheel(sd,fr);gr.position.set(sd*(w*S+cfg.track),.05-R+(fr?cfg.fr:cfg.rr)-(tab==='carve'&&mode==='edit'?cfg.ride:0),(Math.round(k0+(k1-k0)*t)+.5-L/2)*S);pre.add(gr)}}
 function home(){newCourse('flat');mode='home';const p=$('p');p.className='home';dist=Math.max(8,L*S*1.4);el=.2;
- p.innerHTML=`<svg class="logo" viewBox="0 0 120 64" role="img" aria-label="Salt Desert Carver logo"><path d="M4 44L30 26L62 12L86 20L116 40L110 46H98a12 12 0 0 0-24 0H50a12 12 0 0 0-24 0H8Z" fill="#ff4b2b"/><path d="M14 40L104 30" stroke="#0b222c" stroke-width="4"/><circle cx="38" cy="48" r="8" fill="#fff"/><circle cx="86" cy="48" r="8" fill="#fff"/><path d="M0 61H120" stroke="#fff" stroke-width="3"/></svg>
- <h1>Salt Desert<br>Carver</h1><p>Shape the body. Build the machine. Prove it on salt, sand, dirt, asphalt and runway.</p>
- <h3>Pick a region</h3><div class="opts">${Object.keys(RG).map(k=>`<button data-rg="${k}" class="${cfg.region===k?'on':''}" aria-pressed="${cfg.region===k}">${RG[k].n}</button>`).join('')}</div>
+ p.innerHTML=`${LOGO}
+ <h1>Salt Desert<br>Carver</h1><div class="check"></div><p>Shape the body. Build the machine. Prove it on salt, sand, dirt, asphalt, runway and banked oval.</p>
+ <h3>Pick a region</h3><div class="opts">${Object.keys(RG).map(k=>`<button data-rg="${k}" class="${cfg.region===k?'on':''}" aria-pressed="${cfg.region===k}">${ART[k]}${RG[k].n}</button>`).join('')}</div>
  <button class="go" id="quick">Quick drive</button><button class="go alt" id="play">Open the garage</button><button class="go alt" id="blank">Carve from a blank block</button>
- <h3>Pick a car</h3><p>Shown to scale beside your 1.75 m driver.</p><div class="opts">${Object.keys(SH).map(k=>`<button data-sh="${k}">${SH[k][0]}<small>${SH[k][1]}</small></button>`).join('')}</div>${legal()}`;
+ <h3>Pick a car</h3><p>Shown to scale beside your 1.75 m driver.</p><div class="opts">${Object.keys(SH).map(k=>`<button data-sh="${k}">${SH[k][0]}<small>${SH[k][1]}</small>${carArt(k)}</button>`).join('')}</div>${legal()}`;
  const garage=t=>{tab=t;mode='edit';az=Math.PI/2;el=.12;panel()};
  $('quick').onclick=start;$('play').onclick=()=>garage('presets');$('blank').onclick=()=>{size(20,20,54);garage('carve')};
  p.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{cfg.region=b.dataset.rg;p.querySelectorAll('[data-rg]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});
@@ -576,13 +600,20 @@ const legal=()=>`<div class="legal"><b>© 2026 Karan N Londe. All rights reserve
 let paused=false;const pm=document.createElement('div');pm.id='pm';document.body.appendChild(pm);
 function pause(v){paused=v&&mode==='drive';pm.style.display=paused?'flex':'none';for(const k in keys)keys[k]=0;if(!paused)return;cfg.god=cfg.god||'off';cfg.blur=cfg.blur||'on';
  const set=(key,list)=>`<div class="opts">${list.map(([v,n])=>`<button data-k="${key}" data-v="${v}" class="${cfg[key]===v?'on':''}">${n}</button>`).join('')}</div>`;
- pm.innerHTML=`<div><h2>Paused</h2><button class="go" id="pr">Resume</button><h3>Shifting</h3>${set('box',[['auto','Auto'],['manual','Manual']])}${cfg.eng==='ev'?'<small>The electric motor has one gear.</small>':''}<h3>Driver cannot die</h3>${set('god',[['off','Off'],['on','On']])}<h3>Motion blur</h3>${set('blur',[['on','On'],['off','Off']])}<h3>Region</h3>${set('region',Object.keys(RG).map(k=>[k,RG[k].n]))}<small>A new region restarts the run.</small><div class="opts" style="margin-top:14px"><button id="ps">Restart</button><button id="pg">Garage</button><button id="pe">End test</button></div>${legal()}</div>`;
+ pm.innerHTML=`<div><div class="brand">${LOGO}<h2>Paused</h2></div><button class="go" id="pr">Resume</button><h3>Shifting</h3>${set('box',[['auto','Auto'],['manual','Manual']])}${cfg.eng==='ev'?'<small>The electric motor has one gear.</small>':''}<h3>Driver cannot die</h3>${set('god',[['off','Off'],['on','On']])}<h3>Motion blur</h3>${set('blur',[['on','On'],['off','Off']])}<h3>Region</h3>${set('region',Object.keys(RG).map(k=>[k,RG[k].n]))}<small>A new region restarts the run.</small><div class="opts" style="margin-top:14px"><button id="ps">Restart</button><button id="pg">Garage</button><button id="pe">End test</button></div>${legal()}</div>`;
  $('pr').onclick=()=>pause(false);$('ps').onclick=start;$('pg').onclick=()=>{pause(false);edit()};$('pe').onclick=()=>{pause(false);results()};
  pm.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const{k,v}=b.dataset;if(cfg[k]===v)return;cfg[k]=v;if(k==='blur')try{localStorage.setItem('sdc-blur',v)}catch(e){}if(k==='god'&&v==='on'&&drv){drv.hp=100;drv.rag=false}if(k==='region')start();else{car.shift=0;panel();pause(true)}})}
+const LOGO=`<svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Salt Desert Carver logo"><path d="M50 2L92 26V74L50 98L8 74V26Z" fill="#0c141b" stroke="#fff" stroke-width="3"/><circle cx="50" cy="44" r="24" fill="#ffc21a"/><path d="M9 62H91V73L50 96L9 73Z" fill="#eef3f5"/><path d="M14 62L24 51L40 47L52 37H67L76 49L87 53V62H77a8 8 0 0 0-16 0H39a8 8 0 0 0-16 0Z" fill="#d92d1c"/><circle cx="31" cy="63" r="6" fill="#0c141b"/><circle cx="69" cy="63" r="6" fill="#0c141b"/><path d="M22 74H62M32 81H74" stroke="#8a9aa5" stroke-width="2.5"/></svg>`;
+const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICON={presets:'M3 16v-4l3-1 3-4h6l3 4 3 1v4M7 17h.1M17 17h.1',color:'M12 3s7 7 7 11a7 7 0 0 1-14 0c0-4 7-11 7-11z',block:'M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8',carve:'M4 20l6-6M9 11l4 4 8-8-4-4z',engine:'M5 9h3V6h7v3h4v3h2v6h-4l-2 2H8l-3-3zM2 11v6',tyres:'M12 3a9 9 0 1 0 .1 0M12 8a4 4 0 1 0 .1 0',brakes:'M12 4a8 8 0 1 0 8 8M12 9a3 3 0 1 0 .1 0M16 3l5 5',aero:'M3 8h13a3 3 0 1 0-3-3M3 12h17M3 16h9a3 3 0 1 1-3 3',region:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14'};
+const art=(sky,land,d)=>`<svg class="art" viewBox="0 0 120 44" aria-hidden="true"><rect width="120" height="44" fill="${sky}"/><rect y="22" width="120" height="22" fill="${land}"/>${d}</svg>`;
+const ART={salt:art('#7fb4d8','#eef0ee','<path d="M0 22l20-9 14 9 30-12 24 12" fill="#8d8a92"/><path d="M58 22L30 44M62 22l28 22" stroke="#9aa" />'),desert:art('#f3a95f','#d9a355','<path d="M0 34q30-20 62 0t58-6v16H0z" fill="#b97a34"/><path d="M92 30V12m0 9h-6v-6m6 10h7v-7" stroke="#2f6b35" stroke-width="3" fill="none"/>'),off:art('#9cc3d0','#8a6a48','<path d="M14 30l9-22 9 22M30 30l8-17 8 17" fill="#2f5d3a"/><path d="M56 40l34-14v14z" fill="#c08a4a"/>'),race:art('#8fc4e8','#5d8a45','<path d="M66 22C40 28 88 34 40 44H80C112 34 62 28 70 22z" fill="#34373b"/>'),airport:art('#a9cbe0','#7d9659','<path d="M55 22L25 44H95L65 22z" fill="#34373b"/><path d="M60 24v4m0 4v8" stroke="#fff" stroke-width="2"/><path d="M84 22q14-16 28 0z" fill="#c6c4be"/>'),oval:art('#86bfe6','#5d8a45','<ellipse cx="60" cy="33" rx="44" ry="8" fill="none" stroke="#34373b" stroke-width="8"/><ellipse cx="60" cy="31" rx="49" ry="10" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M22 22l8-10h60l8 10z" fill="#d92d1c"/>')};
+const carArt=k=>`<svg class="car" viewBox="0 0 100 34" aria-hidden="true"><path d="M2 27L${SH[k][5].map(([t,y])=>(2+t*96).toFixed(0)+' '+(27-y*23).toFixed(0)).join('L')}L98 27Z"/><g fill="var(--hot)"><circle cx="22" cy="27" r="6"/><circle cx="78" cy="27" r="6"/></g></svg>`;
 const DM=440,da=v=>-135+270*Math.min(v,DM)/DM;
 function dial(){const at=(v,r)=>{const a=da(v)*Math.PI/180;return[(100+r*Math.sin(a)).toFixed(1),(100-r*Math.cos(a)).toFixed(1)]};let g='';
- for(let v=0;v<=DM;v+=20){const big=v%40===0,a=at(v,90),b=at(v,big?79:84);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="currentColor" stroke-width="${big?2.5:1}"/>`;if(big){const t=at(v,66);g+=`<text x="${t[0]}" y="${+t[1]+4}">${v}</text>`}}
- return `<svg id="dial" viewBox="0 0 200 180" role="img" aria-label="Speedometer">${g}<text id="gear" x="100" y="70"></text><line id="needle" x1="100" y1="112" x2="100" y2="22" transform="rotate(-135 100 100)"/><circle cx="100" cy="100" r="6" fill="var(--hot)"/><text id="spd" x="100" y="148"></text><text x="100" y="163">km/h</text></svg>`}
+ for(let v=0;v<=DM;v+=10){const big=v%40===0,a=at(v,86),b=at(v,big?76:81);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${v>=320?'#ff4330':'#eef3f5'}" stroke-width="${big?2.5:.8}"/>`;if(big){const t=at(v,65);g+=`<text x="${t[0]}" y="${+t[1]+4}">${v}</text>`}}
+ const p=at(0,92),q=at(320,92),r=at(DM,92);
+ return `<svg id="dial" viewBox="0 0 200 184" role="img" aria-label="Speedometer"><defs><radialGradient id="face"><stop offset=".6" stop-color="#0c141b"/><stop offset="1" stop-color="#243442"/></radialGradient><linearGradient id="chr" y2="1"><stop stop-color="#f4f7f8"/><stop offset=".5" stop-color="#55646e"/><stop offset="1" stop-color="#c5d0d6"/></linearGradient></defs><circle cx="100" cy="100" r="97" fill="url(#face)" stroke="url(#chr)" stroke-width="5" transform="translate(0 -1) translate(8 8) scale(.92)"/><path d="M${p}A92 92 0 ${da(320)-da(0)>180?1:0} 1 ${q}" fill="none" stroke="#35b7e8" stroke-width="2"/><path d="M${q}A92 92 0 0 1 ${r}" fill="none" stroke="#ff4330" stroke-width="4"/>${g}<text id="gear" x="100" y="72"></text><polygon id="needle" points="97,112 99,20 101,20 103,112" transform="rotate(-135 100 100)"/><circle cx="100" cy="100" r="9" fill="url(#chr)"/><text id="spd" x="100" y="146"></text><text x="100" y="160">km/h</text></svg>`}
 const COLS={Red:'#b51f12',Orange:'#e8660c',Yellow:'#e8c20a',Green:'#178a3a',Blue:'#1757c9',Purple:'#6b2fb5',White:'#e9ecee',Black:'#15171a'};
 let carCol=COLS.Red,netCol=null;const applyPaint=()=>paint.color.set(netCol||carCol);
 const SAVES='sdc-cars',KEEP=['box','region','god','assist','blur'];
@@ -608,8 +639,8 @@ function panel(){applyPaint();
  const p=$('p');p.className=mode;
  if(mode==='drive'){p.innerHTML=`${dial()}<div class="bar"><i id="rev"></i></div><div id="live"></div><div id="keys">WASD or arrows: drive<br>S: brake / reverse<br>W + S when stopped: burnout<br>Burnout + A or D: spin 360<br>Space: handbrake<br>P or Esc: pause<br>R: restart<br>[ and ]: lower / raise car<br>M: sound<br>T: stability assist <span id="ta"></span>${cfg.box==='manual'?'<br>Left Shift or E: shift up<br>Left Ctrl or Q: shift down':''}</div>`;return}
  const rh=v=>v?(v>0?'+':'−')+Math.round(Math.abs(v)*100)+' cm':'Standard',m=v=>(v*S).toFixed(1)+' m',cm=v=>(v*200).toFixed(0)+' cm',pc=v=>Math.round(v*100)+'%',tr=v=>(v*100).toFixed(0)+' cm',mm=v=>v+' mm';
- let h=`<h2>Garage</h2><nav>${['presets','color','block','carve','engine','tyres','brakes','aero','region'].map(k=>btn('tab_'+k,k[0].toUpperCase()+k.slice(1),tab===k)).join('')}</nav>`;
- if(tab==='presets')h+=myCars()+`<h3>Complete cars</h3><div class="opts">${Object.keys(SH).map(k=>`<button data-sh="${k}">${SH[k][0]}<small>${SH[k][1]}</small></button>`).join('')}</div><h3>Setup only, keeps your shape</h3><div class="opts two">${Object.keys(SET).map(k=>`<button data-set="${k}">${SET[k][0]}</button>`).join('')}</div>`;
+ let h=`<div class="brand">${LOGO}<h2>Garage</h2></div><nav>${['presets','color','block','carve','engine','tyres','brakes','aero','region'].map(k=>btn('tab_'+k,ic(ICON[k])+k[0].toUpperCase()+k.slice(1),tab===k)).join('')}</nav>`;
+ if(tab==='presets')h+=myCars()+`<h3>Complete cars</h3><div class="opts">${Object.keys(SH).map(k=>`<button data-sh="${k}">${SH[k][0]}<small>${SH[k][1]}</small>${carArt(k)}</button>`).join('')}</div><h3>Setup only, keeps your shape</h3><div class="opts two">${Object.keys(SET).map(k=>`<button data-set="${k}">${SET[k][0]}</button>`).join('')}</div>`;
  if(tab==='color')h+=`<h3>Body color</h3><div class="opts">${Object.entries(COLS).map(([n,c])=>`<button data-col="${c}" class="${carCol===c?'on':''}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c};border:1px solid #888;vertical-align:-2px"></span> ${n}</button>`).join('')}</div>${netCol?'<small>In multiplayer the game picks your color. This choice applies in single player.</small>':''}`;
  if(tab==='block')h+=sl('len','Length',34,167,1,L,m)+sl('hei','Height',10,24,1,H,m)+sl('wid','Width',14,24,2,W,m)+'<small>Changing the size starts a fresh block.</small>';
  if(tab==='carve')h+=`<p>Drag to carve, right-drag to turn, scroll to zoom. The arrow marks the front.</p>${btn('s','Side')}${btn('t','Top')}${btn('f','Front')}${btn('o','Angled')}<br>${btn('c','Cut straight through',through)}${btn('mi','Mirror',mirror)}`+sl('b','Brush size',.12,.6,.02,brush,tr)+`${btn('u','Undo')}${btn('n','New block')}`;
@@ -618,7 +649,7 @@ function panel(){applyPaint();
  if(tab==='tyres')h+=num('track','Sticking out from body',.06,.36,.02,tr)+'<h3>Ground clearance</h3>'+num('ride','Ride height',-.45,.5,.01,rh)+'<small>Higher clears bumps and rocks but rolls over more easily. Lower corners better but scrapes.</small>';
  if(tab==='brakes')h+=opts('brk',Object.keys(BK).map(k=>[k,BK[k].n,`${BK[k].t} Nm, fades at ${BK[k].fade}°C`]))+opts('abs',[['true','ABS on'],['false','ABS off']])+num('bias','Front brake bias',.5,.8,.01,pc)+'<small>Carbon brakes need heat to work fully.</small>';
  if(tab==='aero')h+='<h3>Spoiler</h3>'+opts('sp',[['none','None'],['lip','Lip'],['wing','Wing'],['gt','GT wing']])+num('ang','Wing angle',0,20,1,v=>v+'°')+'<small>More angle gives more grip at speed and more drag. Angle affects the two wings.</small>';
- if(tab==='region')h+=opts('region',Object.keys(RG).map(k=>[k,RG[k].n,{salt:'Fast and open, with jumps and loose obstacles',desert:'Soft sand, dunes, cacti and rocks',off:'Bumps, jumps, trees and rocks',race:'Winding asphalt, kerbs and cones, grass outside',airport:'Endless straight runway, hangars and parked planes'}[k]]));
+ if(tab==='region')h+=opts('region',Object.keys(RG).map(k=>[k,RG[k].n,{salt:'Fast and open, with jumps and loose obstacles',desert:'Soft sand, dunes, cacti and rocks',off:'Bumps, jumps, trees and rocks',race:'Winding asphalt, kerbs and cones, grass outside',airport:'Endless straight runway, hangars and parked planes',oval:'Stock car speedway with 18° banked left turns, wall and grandstands'}[k]]));
  p.innerHTML=h+'<button class="go" id="go">Drive it</button><div id="msg"></div><button id="hm">Home</button>';
  for(const k of['presets','color','block','carve','engine','tyres','brakes','aero','region'])$('tab_'+k).onclick=()=>{tab=k;panel()};
  $('go').onclick=start;$('hm').onclick=home;
@@ -643,7 +674,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   body.position.copy(car.p);body.quaternion.copy(car.q);
   if((hud+=dt)>.1){hud=0;const kph=car.v.length()*3.6;$('spd').textContent=kph.toFixed(0);$('needle').setAttribute('transform',`rotate(${da(kph).toFixed(1)} 100 100)`);$('ta').textContent=cfg.assist===false?'off':'on';$('gear').textContent=cfg.eng==='ev'?'D':car.gear+1;$('rev').style.width=Math.max(0,Math.min(100,(car.rpm-900)/(EN[cfg.eng].red-900)*100))+'%';
    const fz=wheels[0].m.z,rz=wheels[2].m.z;
-   $('live').innerHTML=`${car.rpm.toFixed(0)} rpm, weight ${Math.round(100*-rz/(fz-rz))}% front<br>Brakes ${wheels[0].temp.toFixed(0)}°C front, ${wheels[2].temp.toFixed(0)}°C rear<br>${stats.lift>0?'Lift':'Downforce'} ${Math.abs(stats.lift).toFixed(0)} N, damage ${stats.dmg.toFixed(0)}%<br>Ground clearance ${Math.round(100*Math.max(0,Math.min(...car.hull.map(h=>{const p=h.clone().applyQuaternion(car.q).add(car.p);return p.y-TH(p.x,p.z)}))))} cm (ride ${Math.round(cfg.ride*100)} cm)<br>Driver health ${drv?Math.max(0,drv.hp).toFixed(0):100}%<br>Top ${stats.top.toFixed(0)} km/h, stability ${stab()}%`}}
+   const cell=(k,v)=>`<div>${k}<b>${v}</b></div>`;
+   $('live').innerHTML=cell('Rpm',car.rpm.toFixed(0))+cell('Weight on front',Math.round(100*-rz/(fz-rz))+'%')+cell('Brakes, front / rear',wheels[0].temp.toFixed(0)+' / '+wheels[2].temp.toFixed(0)+'°C')+cell(stats.lift>0?'Lift':'Downforce',Math.abs(stats.lift).toFixed(0)+' N')+cell('Damage',stats.dmg.toFixed(0)+'%')+cell('Driver health',(drv?Math.max(0,drv.hp).toFixed(0):100)+'%')+cell('Clearance (ride '+Math.round(cfg.ride*100)+')',Math.round(100*Math.max(0,Math.min(...car.hull.map(h=>{const p=h.clone().applyQuaternion(car.q).add(car.p);return p.y-TH(p.x,p.z)}))))+' cm')+cell('Top speed',stats.top.toFixed(0)+' km/h')+cell('Stability',stab()+'%')}}
  audio();
  if(mode==='drive'){for(let n=1;n<DN*3;n+=3)if(dp[n]>0)dp[n]=dp[n]>2?-9:dp[n]+dt*.9;dg.attributes.position.needsUpdate=true}
  if(!ed)tgt=(drv&&drv.rag?drv.p[2]:car.p).clone();
