@@ -907,7 +907,7 @@ function receive(m,from){
  const o=other(m.id);
  if(m.t==='hit'){const V3=a=>new T.Vector3().fromArray(a);o.g.updateMatrixWorld(true);for(const x of o.g.children.slice())if(x.isMesh)warp(x,V3(m.c),V3(m.d),m.speed);return}
  if(m.t==='car'){o.car=m;build(o,m)}
- else if(m.t==='s'){if(m.ts<=o.ts)return;o.ts=m.ts;const was=o.on,now=performance.now(),lag=now-m.ts;o.off=o.off===undefined?lag:Math.min(lag,o.off+.3);o.on=m.on&&m.r===cfg.region;o.L=m.L;if(o.on){o.p.fromArray(m.p);o.q.fromArray(m.q);o.v.fromArray(m.v);o.w.fromArray(m.w);o.wd=m.wd;o.burn=m.burn;o.at=m.ts+o.off;predict(o,now);if(was){o.err.copy(o.g.position).sub(o.goal);if(o.err.length()>25)o.err.set(0,0,0)}else{o.err.set(0,0,0);o.g.position.copy(o.goal);o.g.quaternion.copy(o.gq)}}}}
+ else if(m.t==='s'){if(m.ts<=o.ts)return;o.ts=m.ts;const was=o.on,now=performance.now(),lag=now-m.ts;o.off=o.off===undefined?lag:Math.min(lag,o.off+.3);o.on=m.on&&m.r===cfg.region;o.L=m.L;o.hp=m.hp;o.k=m.k;if(o.on){o.p.fromArray(m.p);o.q.fromArray(m.q);o.v.fromArray(m.v);o.w.fromArray(m.w);o.wd=m.wd;o.burn=m.burn;o.at=m.ts+o.off;predict(o,now);if(was){o.err.copy(o.g.position).sub(o.goal);if(o.err.length()>25)o.err.set(0,0,0)}else{o.err.set(0,0,0);o.g.position.copy(o.goal);o.g.quaternion.copy(o.gq)}}}}
 function count(){say(host?`Room ${code}: ${conns.length+1} player(s)`:`Joined room ${code}`)}
 const freeColor=()=>{const used=[netCol,...conns.map(c=>c.col)],free=Object.values(COLS).filter(c=>!used.includes(c));return free[Math.floor(Math.random()*free.length)]};
 function wire(c){
@@ -933,7 +933,7 @@ setInterval(()=>{
  if(!peer)return;const on=mode==='drive'&&!!car;
  if(on&&car!==sent){sent=car;mount();car.p.x+=(slot%2?1:-1)*Math.ceil(slot/2)*3.5;mine=snapshot();send(mine)}
  if(mine)mine.id=me;
- send({t:'s',id:me,n:cfg.night,L:on?lampState():[],hp:on?100-stats.dmg:100,ts:performance.now(),on,r:cfg.region,p:on?car.p.toArray():null,q:on?car.q.toArray():null,v:on?car.v.toArray():null,w:on?car.w.toArray():null,burn:on&&!!car.burn,wd:on?wheels.map(w=>[w.g.position.y,w.g.rotation.y,w.spin]):null})},33);
+ send({t:'s',id:me,n:cfg.night,L:on?lampState():[],hp:on?100-stats.dmg:100,k:on&&window.lockOn?lockOn():null,ts:performance.now(),on,r:cfg.region,p:on?car.p.toArray():null,q:on?car.q.toArray():null,v:on?car.v.toArray():null,w:on?car.w.toArray():null,burn:on&&!!car.burn,wd:on?wheels.map(w=>[w.g.position.y,w.g.rotation.y,w.spin]):null})},33);
 let last=performance.now();
 (function move(now){requestAnimationFrame(move);now=performance.now();const dt=Math.max(0,now-last),k=1-Math.exp(-dt/60),fade=Math.exp(-dt/150);last=now;
  for(const id in others){const o=others[id];o.g.visible=o.on&&mode==='drive';if(!o.on)continue;
@@ -1036,16 +1036,36 @@ function botTick(dt,now){
   if(solids.some(q=>b.p.y<q.h&&Math.abs(x-q.x)<q.hx+1.2&&Math.abs(z-q.z)<q.hz+1.2))b.yaw+=3*dt;else b.p.set(x,TH(x,z)+.75,z);
   b.g.rotation.y=b.yaw;
   b.cd-=dt;b.rk-=dt;
+  const tid=t===car.p?myId():Object.keys(all()).find(k=>all()[k].p===t);
+  b.k=b.rk<1.5&&d<55&&Math.abs(diff)<.5?tid:null;
   if(d<55&&Math.abs(diff)<.25&&b.cd<0){const rk=b.rk<0;b.cd=.45;if(rk)b.rk=7;
    const v=t.clone().sub(b.p).normalize();v.x+=(Math.random()-.5)*.07;v.z+=(Math.random()-.5)*.07;
-   const o={t:'shot',rk,p:b.p.clone().addScaledVector(v,2.6).toArray(),v:v.multiplyScalar(rk?45:90).toArray(),bot:id};shoot(o);netSend(o)}}
- if(netMe()&&now-sync>100){sync=now;netSend({t:'bots',l:Object.entries(bots).map(([k,b])=>[k,b.p.x,b.p.y,b.p.z,b.g.rotation.y,b.on])})}}
+   const o={t:'shot',rk,p:b.p.clone().addScaledVector(v,2.6).toArray(),v:v.multiplyScalar(rk?45:90).toArray(),bot:id,lock:rk?tid:null};shoot(o);netSend(o)}}
+ if(netMe()&&now-sync>100){sync=now;netSend({t:'bots',l:Object.entries(bots).map(([k,b])=>[k,b.p.x,b.p.y,b.p.z,b.g.rotation.y,b.on,b.hp,b.k])})}}
 function hurtBot(id,s){const b=bots[id];b.hp-=s.rk?35:5;if(b.hp>0||!b.on)return;
  b.on=b.g.visible=false;b.dead=performance.now()+4000;score(id).d++;score(s.by).k++;netSend({t:'dead',bot:id,by:s.by})}
 addEventListener('keydown',e=>{if(e.code==='KeyB'&&!e.repeat&&!isClient())cfg.bots=(cfg.bots+1)%6});
 addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.a==='b'&&!isClient())cfg.bots=(cfg.bots+1)%6});
+window.lockOn=()=>cfg.rocket!=='none'&&!wreck?target():null;
+const warn=document.createElement('div');warn.style.cssText='position:fixed;left:50%;top:195px;transform:translateX(-50%);z-index:21;pointer-events:none;padding:8px 16px;border-radius:8px;font-weight:700;color:#fff;white-space:nowrap;text-align:center';warn.hidden=true;document.body.appendChild(warn);
+const tracks_={},bars={};let beep=0;
+function turning(id,p,now){const t=tracks_[id]||(tracks_[id]={x:p.x,z:p.z,h:0,r:0,t:now}),dt=(now-t.t)/1000;
+ if(dt>.15){const dx=p.x-t.x,dz=p.z-t.z;if(Math.hypot(dx,dz)>.6){const h=Math.atan2(dx,dz);t.r=Math.abs(Math.atan2(Math.sin(h-t.h),Math.cos(h-t.h)))/dt;t.h=h}else t.r=0;t.x=p.x;t.z=p.z;t.t=now}
+ return t.r>.35&&t.r<8}
+function healthBars(drive){const list=all();
+ for(const id in bars)if(!list[id]){scene.remove(...bars[id]);delete bars[id]}
+ for(const id in list){const o=list[id],b=bars[id]||(bars[id]=[0x111111,0x35d07f].map((c,i)=>{const x=new T.Sprite(new T.SpriteMaterial({color:c,depthTest:false,transparent:true}));x.renderOrder=9+i;scene.add(x);return x}));
+  const hp=Math.max(0,Math.min(100,o.hp===undefined?100:o.hp))/100;
+  b.forEach((x,i)=>{x.visible=drive&&o.on&&hp>0;x.position.copy(o.p);x.position.y+=2.1;x.scale.set(i?2*hp:2.1,i?.18:.26,1)});b[1].material.color.set(hp>.5?0x35d07f:hp>.25?0xffc21a:0xff4330)}}
+function warning(drive,now){let msg='',hot=false;
+ if(drive&&!wreck){let near=1e9,from;
+  for(const s of shots)if(s.rk&&s.lock===myId()&&s.by!==myId()){const d=s.m.position.distanceTo(car.p);if(d<near){near=d;from=s}}
+  if(from){const l=from.m.position.clone().sub(car.p).applyQuaternion(car.q.clone().invert()),side=Math.abs(l.x)>Math.abs(l.z)?(l.x>0?'left':'right'):l.z>0?'ahead':'behind';hot=true;msg=`INCOMING ROCKET ${Math.round(near)} m, ${side}. Turn hard!`}
+  else if(Object.values(all()).some(o=>o.on&&o.k===myId()))msg='ROCKET LOCK on you';
+  if(msg&&now>beep){beep=now+(hot?180:600);if(au&&!mute)burst('bandpass',hot?2200:1200,12,.5,.08)}}
+ warn.hidden=!msg;if(msg){warn.textContent=msg;warn.style.background=hot?'#d61f0ee6':'#b97400e6'}}
 window.netMsg=m=>{
- if(m.t==='bots'){if(isClient()){heard=performance.now();for(const[k,x,y,z,yaw,on]of m.l){const b=bots[k]||addBot(k);b.p.set(x,y,z);b.g.rotation.y=yaw;b.on=b.g.visible=on}
+ if(m.t==='bots'){if(isClient()){heard=performance.now();for(const[k,x,y,z,yaw,on,hp,lk]of m.l){const b=bots[k]||addBot(k);b.hp=hp;b.k=lk;b.p.set(x,y,z);b.g.rotation.y=yaw;b.on=b.g.visible=on}
   for(const k in bots)if(!m.l.some(a=>a[0]===k))dropBot(k)}return true}
  if(m.t==='shot'){shoot(m);return true}
  if(m.t==='dead'){score(m.bot||m.id).d++;if(m.by)score(m.by).k++;return true}
@@ -1069,7 +1089,8 @@ function tick(ed){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);l
   L.forEach((a,i)=>{const m=o.lg.children[i]||o.lg.add(new T.Mesh(new T.SphereGeometry(.09,8,6),lamp)).children[i];m.material=a[3]?lamp:tail;m.position.set(a[0],a[1],a[2])})}
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];let gone=(s.life-=dt)<0;
   const q=s.lock&&(s.lock===myId()?car:all()[s.lock]&&all()[s.lock].p&&all()[s.lock]);
-  if(q&&!paused){const sp=s.v.length();s.v.lerp(q.p.clone().sub(s.m.position).setLength(sp),Math.min(1,dt*(s.rk?5:12))).setLength(sp);s.m.lookAt(s.m.position.clone().add(s.v))}
+  if(q&&!paused){const sp=s.v.length(),cur=s.v.clone().normalize(),des=q.p.clone().sub(s.m.position).normalize(),ang=cur.angleTo(des);
+   if(s.rk&&ang>1.4)s.lock=null;else{const k=s.rk?Math.min(1,dt*(turning(s.lock,q.p,now)?.3:1.8)/(ang||1)):Math.min(1,dt*12);s.v.copy(cur.lerp(des,k).setLength(sp))}s.m.lookAt(s.m.position.clone().add(s.v))}
   for(let n=0;n<4&&!gone&&!paused;n++){const p=s.m.position.addScaledVector(s.v,dt/4);
    if(p.y<TH(p.x,p.z))gone=true;
    for(const q of solids)if(q.br&&p.y<q.h&&Math.hypot(p.x-q.x,p.z-q.z)<q.hx+(s.rk?.8:.25)){q.n=(q.n||0)+(s.rk?8:1);if(q.n>=8)fell(q,s.v);gone=true;break}if(s.rk&&!n){di=(di+1)%DN;dp.set([p.x,p.y,p.z],di*3)}
@@ -1078,7 +1099,7 @@ function tick(ed){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);l
    for(const id in all()){const o=all()[id];if(!gone&&id!==s.by&&o.on&&o.p.distanceTo(p)<1.8){gone=true;if(bots[id]&&!isClient())hurtBot(id,s)}}
    for(const q of props)if(q.o.position.distanceTo(p)<q.r+.5){q.v.copy(s.v).multiplyScalar(.15);q.v.y=4;gone=true}}
   if(gone){scene.remove(s.m);s.m.children.forEach(x=>x.geometry.dispose());shots.splice(i,1)}}
- botTick(dt,now);
+ botTick(dt,now);healthBars(drive);warning(drive,now);
  if(drive&&stats.dmg>=100)die();
  for(const f of falling)if(f.a<1.5){f.w+=dt*(1+4*Math.sin(f.a));f.a=Math.min(1.5,f.a+f.w*dt);const r=new T.Quaternion().setFromAxisAngle(f.axis,f.a);for(const[m,o,q0]of f.parts){m.position.copy(o).applyQuaternion(r).add(f.base);m.quaternion.copy(r).multiply(q0)}}
  const lk=drive&&!wreck?target():null;ring.visible=!!lk;if(lk)ring.position.copy(all()[lk].p);if(drive&&wreck)car.v.multiplyScalar(.97);
